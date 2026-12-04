@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Taman Pintar Cilik Islam - Permainan Pendidikan Islam Prasekolah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk kesan bunyi ceria tanpa URL luaran -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka (mesra kanak-kanak) & Amiri (huruf Hijaiyah jelas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Gaya asas & tipografi mesra kanak-kanak */
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(180deg, #E0F7FA 0%, #F1F8E9 55%, #FFFDE7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .arabic-font {
+            font-family: 'Amiri', serif;
+            line-height: 1.2;
+        }
+
+        /* Butang gaya gelembung 3D yang menyeronokkan untuk kanak-kanak */
+        .btn-bubble {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.16);
+        }
+        .btn-bubble:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.16);
+        }
+        .btn-bubble:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+        }
+
+        /* Animasi melantun & bergoyang */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-7deg) scale(1.05); }
+            50% { transform: rotate(7deg) scale(1.08); }
+            75% { transform: rotate(-5deg) scale(1.05); }
+        }
+        .animate-wiggle {
+            animation: wiggle 0.45s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            75% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animasi kad memori 3D */
+        .memory-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .memory-card.flipped .memory-card-inner,
+        .memory-card.matched .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+        }
+        .memory-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Bingkai dulang pasir Montessori */
+        .sand-tray-frame {
+            background: linear-gradient(145deg, #A16207, #854D0E);
+            padding: 12px;
+            border-radius: 1.5rem;
+            box-shadow: inset 0 4px 8px rgba(255,255,255,0.25), 0 10px 20px rgba(133, 77, 14, 0.25);
+        }
+        #sandCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 1rem;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        /* Zarah konfeti */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 100;
+            animation: confettiFall 1.4s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(220px) rotate(540deg) scale(0.4); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-10">
+
+    <!-- BAR NAVIGASI ATAS -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-emerald-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <!-- Butang Kembali / Logo -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btnHome" onclick="showMenu()" class="hidden btn-bubble bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold px-3 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span class="hidden sm:inline">Menu Utama</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white text-2xl shadow-md">
+                        🕌
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base sm:text-xl text-emerald-800 leading-tight">Taman Pintar Cilik Islam</h1>
+                        <p class="text-xs text-emerald-600 font-medium hidden sm:block">Belajar Sambil Bermain • Prasekolah</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skor Bintang & Kawalan Bunyi -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-amber-100 border-2 border-amber-300 px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-inner" title="Bintang Pintar Anda">
+                    <span class="text-xl animate-pulse">⭐</span>
+                    <span id="starCount" class="font-bold text-amber-800 text-base sm:text-lg">0</span>
+                </div>
+                <button id="btnSound" onclick="toggleSound()" class="btn-bubble bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-800 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-xl" aria-label="Tukar Bunyi">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KANDUNGAN UTAMA -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-5">
+
+        <!-- KOTAK MESEJ MAKLUM BALAS (Pengganti alert) -->
+        <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-6 py-3 rounded-full shadow-xl border-4 font-bold text-base sm:text-lg flex items-center gap-2 transition-all">
+            <span id="toastIcon">🌟</span>
+            <span id="toastText">Alhamdulillah! Hebat!</span>
+        </div>
+
+        <!-- ==================== MENU UTAMA ==================== -->
+        <section id="screen-menu" class="animate-pop">
+            <!-- Sepanduk Alu-aluan -->
+            <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 rounded-3xl p-5 sm:p-7 text-white shadow-lg mb-6 relative overflow-hidden border-4 border-white">
+                <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <span class="inline-block bg-white/25 backdrop-blur-sm text-white text-xs sm:text-sm font-semibold px-3 py-1 rounded-full mb-2">
+                            ✨ Assalamualaikum, Adik Bijak!
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mb-1">Jom Main & Belajar Pendidikan Islam!</h2>
+                        <p class="text-emerald-50 text-sm sm:text-base max-w-xl">
+                            Pilih mana-mana permainan ceria di bawah untuk mengasah kemahiran 3M, matematik, logik, motor halus, dan deria.
+                        </p>
+                    </div>
+                    <div class="text-6xl sm:text-7xl animate-float select-none">🌙</div>
+                </div>
+                <!-- Corak hiasan latar -->
+                <div class="absolute -right-8 -bottom-10 w-40 h-40 bg-white/10 rounded-full"></div>
+                <div class="absolute left-1/3 -top-12 w-32 h-32 bg-white/10 rounded-full"></div>
+            </div>
+
+            <!-- Grid 6 Permainan Mini -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+
+                <!-- 1. Padan Ikan & Mangkuk Hijaiyah -->
+                <button onclick="openGame('fish')" class="btn-bubble text-left bg-white border-4 border-sky-200 hover:border-sky-400 rounded-3xl p-5 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-sky-100 text-sky-700 text-xs font-bold px-3 py-1 rounded-full">Bahasa & Literasi</span>
+                            <span class="text-4xl group-hover:scale-110 transition-transform">🐠</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">Mangkuk Ikan Hijaiyah</h3>
+                        <p class="text-sm text-slate-500">Padankan ikan berlabel huruf Hijaiyah ke dalam mangkuk ikan yang betul.</p>
+                    </div>
+                    <div class="mt-4 inline-flex items-center text-sky-600 font-bold text-sm">
+                        Mula Bermain <span class="ml-1">➜</span>
+                    </div>
+                </button>
+
+                <!-- 2. Susun Suku Kata Islam -->
+                <button onclick="openGame('syllables')" class="btn-bubble text-left bg-white border-4 border-violet-200 hover:border-violet-400 rounded-3xl p-5 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-violet-100 text-violet-700 text-xs font-bold px-3 py-1 rounded-full">Suku Kata KV & KVK</span>
+                            <span class="text-4xl group-hover:scale-110 transition-transform">🧩</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">Susun Suku Kata Islam</h3>
+                        <p class="text-sm text-slate-500">Susun kad suku kata untuk membina perkataan mulia seperti Solat, Nabi & Adab.</p>
+                    </div>
+                    <div class="mt-4 inline-flex items-center text-violet-600 font-bold text-sm">
+                        Mula Bermain <span class="ml-1">➜</span>
+                    </div>
+                </button>
+
+                <!-- 3. Dulang Pasir Surih Huruf -->
+                <button onclick="openGame('sand')" class="btn-bubble text-left bg-white border-4 border-amber-200 hover:border-amber-400 rounded-3xl p-5 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">Motor Halus Montessori</span>
+                            <span class="text-4xl group-hover:scale-110 transition-transform">✍️</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">Dulang Pasir Surih</h3>
+                        <p class="text-sm text-slate-500">Surih huruf Hijaiyah di atas dulang pasir ajaib menggunakan jari anda.</p>
+                    </div>
+                    <div class="mt-4 inline-flex items-center text-amber-600 font-bold text-sm">
+                        Mula Bermain <span class="ml-1">➜</span>
+                    </div>
+                </button>
+
+                <!-- 4. Kira Ciptaan Allah (Matematik Awal) -->
+                <button onclick="openGame('math')" class="btn-bubble text-left bg-white border-4 border-emerald-200 hover:border-emerald-400 rounded-3xl p-5 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">Matematik Awal</span>
+                            <span class="text-4xl group-hover:scale-110 transition-transform">🔢</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">Kira Ciptaan Allah</h3>
+                        <p class="text-sm text-slate-500">Kira buah, bintang & bunga lalu padankan dengan kad nombor Rumi & Arab.</p>
+                    </div>
+                    <div class="mt-4 inline-flex items-center text-emerald-600 font-bold text-sm">
+                        Mula Bermain <span class="ml-1">➜</span>
+                    </div>
+                </button>
+
+                <!-- 5. Permainan Memori Islam -->
+                <button onclick="openGame('memory')" class="btn-bubble text-left bg-white border-4 border-pink-200 hover:border-pink-400 rounded-3xl p-5 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full">Logik & Ingatan</span>
+                            <span class="text-4xl group-hover:scale-110 transition-transform">🃏</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">Kad Memori Islam</h3>
+                        <p class="text-sm text-slate-500">Buka kad terbalik dan cari pasangan gambar Islamik yang sama.</p>
+                    </div>
+                    <div class="mt-4 inline-flex items-center text-pink-600 font-bold text-sm">
+                        Mula Bermain <span class="ml-1">➜</span>
+                    </div>
+                </button>
+
+                <!-- 6. Kotak Misteri & Gaya Haiwan -->
+                <button onclick="openGame('sensory')" class="btn-bubble text-left bg-white border-4 border-orange-200 hover:border-orange-400 rounded-3xl p-5 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full">Fizikal & Deria</span>
+                            <span class="text-4xl group-hover:scale-110 transition-transform">📦</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">Kotak Misteri & Haiwan</h3>
+                        <p class="text-sm text-slate-500">Teka objek deria dalam kotak misteri & tiru pergerakan haiwan ceria!</p>
+                    </div>
+                    <div class="mt-4 inline-flex items-center text-orange-600 font-bold text-sm">
+                        Mula Bermain <span class="ml-1">➜</span>
+                    </div>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- ==================== PERMAINAN 1: MANGKUK IKAN HIJAIYAH ==================== -->
+        <section id="game-fish" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl border-4 border-sky-200 shadow-lg p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-sky-800">🐠 Mangkuk Ikan Hijaiyah</h2>
+                        <p class="text-sm text-slate-500">Langkah 1: Tekan seekor ikan. Langkah 2: Tekan mangkuk ikan yang sepadan!</p>
+                    </div>
+                    <span id="fishRoundBadge" class="bg-sky-100 text-sky-800 font-bold px-4 py-1.5 rounded-full text-sm">Pusingan 1</span>
+                </div>
+
+                <!-- Bahagian Ikan Berenang -->
+                <div class="bg-gradient-to-b from-sky-50 to-cyan-100 rounded-2xl p-4 sm:p-6 mb-5 border-2 border-sky-200">
+                    <p class="text-center text-xs sm:text-sm font-bold text-sky-700 uppercase tracking-wide mb-3">Pilih Ikan Huruf Hijaiyah</p>
+                    <div id="fishContainer" class="grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto">
+                        <!-- Dijana oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Bahagian Mangkuk Ikan -->
+                <div class="bg-amber-50/70 rounded-2xl p-4 sm:p-6 border-2 border-amber-200">
+                    <p class="text-center text-xs sm:text-sm font-bold text-amber-800 uppercase tracking-wide mb-3">Masukkan ke Mangkuk Sebutan</p>
+                    <div id="bowlContainer" class="grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto">
+                        <!-- Dijana oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Butang Seterusnya -->
+                <div class="mt-5 flex justify-center">
+                    <button id="btnNextFish" onclick="nextFishRound()" class="hidden btn-bubble bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-8 py-3 rounded-2xl text-lg">
+                        Pusingan Seterusnya ➜
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PERMAINAN 2: SUSUN SUKU KATA ISLAM ==================== -->
+        <section id="game-syllables" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl border-4 border-violet-200 shadow-lg p-4 sm:p-6 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-violet-800">🧩 Susun Suku Kata Islam</h2>
+                        <p class="text-sm text-slate-500">Tekan kad suku kata mengikut urutan untuk membina perkataan.</p>
+                    </div>
+                    <span id="syllableProgress" class="bg-violet-100 text-violet-800 font-bold px-3 py-1 rounded-full text-sm">1 / 8</span>
+                </div>
+
+                <!-- Kad Petunjuk Gambar -->
+                <div class="bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-2xl p-6 text-center border-2 border-violet-200 mb-5">
+                    <div id="syllableEmoji" class="text-7xl mb-2 animate-float">🕌</div>
+                    <p id="syllableHint" class="text-violet-700 font-semibold text-base sm:text-lg">Ibadah wajib 5 waktu sehari</p>
+                </div>
+
+                <!-- Ruangan Jawapan -->
+                <div id="syllableSlots" class="flex items-center justify-center gap-3 mb-6 min-h-[76px]">
+                    <!-- Dijana oleh JS -->
+                </div>
+
+                <!-- Pilihan Kad Suku Kata -->
+                <div id="syllableChoices" class="flex flex-wrap items-center justify-center gap-3 mb-5">
+                    <!-- Dijana oleh JS -->
+                </div>
+
+                <!-- Mesej Nilai Murni & Butang -->
+                <div id="syllableMoralBox" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-center mb-4 animate-pop">
+                    <p id="syllableMoralText" class="text-emerald-800 font-bold text-base sm:text-lg"></p>
+                </div>
+
+                <div class="flex justify-center gap-3">
+                    <button onclick="resetSyllableCurrent()" class="btn-bubble bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-2.5 rounded-2xl">
+                        🔄 Susun Semula
+                    </button>
+                    <button id="btnNextSyllable" onclick="nextSyllableWord()" class="hidden btn-bubble bg-violet-500 hover:bg-violet-600 text-white font-bold px-7 py-2.5 rounded-2xl">
+                        Perkataan Seterusnya ➜
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PERMAINAN 3: DULANG PASIR SURIH HURUF ==================== -->
+        <section id="game-sand" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl border-4 border-amber-200 shadow-lg p-4 sm:p-6 max-w-3xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-amber-800">✍️ Dulang Pasir Surih Huruf</h2>
+                        <p class="text-sm text-slate-500">Gunakan jari atau tetikus untuk menyurih bentuk huruf Hijaiyah di atas pasir.</p>
+                    </div>
+                    <div id="sandLetterLabel" class="bg-amber-100 border-2 border-amber-300 text-amber-900 font-bold px-4 py-1.5 rounded-full text-base">
+                        Huruf: Alif (ا)
+                    </div>
+                </div>
+
+                <!-- Pemilih Huruf Hijaiyah -->
+                <div id="sandLetterBar" class="flex items-center gap-2 overflow-x-auto pb-3 mb-3">
+                    <!-- Dijana oleh JS -->
+                </div>
+
+                <!-- Dulang Pasir Montessori (Kanvas Responsif) -->
+                <div id="sandTrayContainer" class="sand-tray-frame w-full h-72 sm:h-80 md:h-96 mb-5">
+                    <canvas id="sandCanvas"></canvas>
+                </div>
+
+                <!-- Kawalan Bawah Kanvas -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="shakeSandTray()" class="btn-bubble bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                        <span>🌊</span> Goncang Pasir
+                    </button>
+                    <button onclick="completeSandTrace()" class="btn-bubble bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-2xl flex items-center gap-2">
+                        <span>⭐</span> Siap Surih!
+                    </button>
+                    <button onclick="nextSandLetter()" class="btn-bubble bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                        Huruf Seterusnya ➜
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PERMAINAN 4: KIRA CIPTAAN ALLAH ==================== -->
+        <section id="game-math" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl border-4 border-emerald-200 shadow-lg p-4 sm:p-6 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-emerald-800">🔢 Kira Ciptaan Allah</h2>
+                        <p class="text-sm text-slate-500">Sentuh setiap gambar untuk membilang, kemudian pilih nombor yang betul!</p>
+                    </div>
+                    <span id="mathScoreBadge" class="bg-emerald-100 text-emerald-800 font-bold px-3.5 py-1.5 rounded-full text-sm">Betul: 0</span>
+                </div>
+
+                <!-- Kawasan Objek untuk Dikira -->
+                <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-2xl p-5 mb-5">
+                    <p id="mathQuestionText" class="text-center text-emerald-800 font-bold text-lg mb-4">Berapakah bilangan Kurma ini?</p>
+                    <div id="mathObjectsGrid" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 min-h-[140px]">
+                        <!-- Dijana oleh JS -->
+                    </div>
+                    <p class="text-center text-xs text-emerald-600 mt-3 font-medium">💡 Tip: Tekan gambar satu per satu untuk kira bersama!</p>
+                </div>
+
+                <!-- Pilihan Nombor (Rumi & Arab) -->
+                <div id="mathChoices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Dijana oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PERMAINAN 5: KAD MEMORI ISLAM ==================== -->
+        <section id="game-memory" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl border-4 border-pink-200 shadow-lg p-4 sm:p-6 max-w-3xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-pink-700">🃏 Kad Memori Islam</h2>
+                        <p class="text-sm text-slate-500">Cari 6 pasangan gambar Islamik yang sama untuk melatih fokus & ingatan.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="memoryMoves" class="bg-pink-100 text-pink-800 font-bold px-3 py-1 rounded-full text-sm">Langkah: 0</span>
+                        <button onclick="initMemoryGame()" class="btn-bubble bg-pink-500 hover:bg-pink-600 text-white font-bold px-4 py-1.5 rounded-full text-sm">
+                            🔄 Mula Semula
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Kad Memori 4x3 -->
+                <div id="memoryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Dijana oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PERMAINAN 6: KOTAK MISTERI & GAYA HAIWAN ==================== -->
+        <section id="game-sensory" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl border-4 border-orange-200 shadow-lg p-4 sm:p-6 max-w-2xl mx-auto">
+                <!-- Tab Penukar Sub-Aktiviti -->
+                <div class="flex justify-center gap-2 sm:gap-3 mb-5">
+                    <button id="tabMystery" onclick="switchSensoryTab('mystery')" class="btn-bubble bg-orange-500 text-white font-bold px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base">
+                        📦 Kotak Misteri Deria
+                    </button>
+                    <button id="tabAnimal" onclick="switchSensoryTab('animal')" class="btn-bubble bg-orange-100 text-orange-800 font-bold px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base">
+                        🐸 Tiru Gaya Haiwan
+                    </button>
+                </div>
+
+                <!-- SUB-TAB A: KOTAK MISTERI -->
+                <div id="panelMystery">
+                    <div class="text-center mb-4">
+                        <h2 class="text-xl sm:text-2xl font-bold text-orange-800">Kotak Misteri Deria Sentuhan</h2>
+                        <p class="text-sm text-slate-500">Tekan kotak untuk merasa petunjuk, kemudian teka apakah objek di dalamnya!</p>
+                    </div>
+
+                    <div class="flex flex-col items-center justify-center bg-orange-50 border-2 border-orange-200 rounded-2xl p-5 mb-5">
+                        <button id="mysteryBoxBtn" onclick="wiggleMysteryBox()" class="text-7xl sm:text-8xl mb-3 transition-transform hover:scale-105 active:scale-95 focus:outline-none" aria-label="Sentuh Kotak Misteri">
+                            🎁
+                        </button>
+                        <div class="bg-white border-2 border-orange-300 rounded-2xl px-4 py-3 max-w-md w-full text-center shadow-sm">
+                            <p class="text-xs font-bold text-orange-500 uppercase mb-1">Petunjuk Deria:</p>
+                            <p id="mysteryClueText" class="text-slate-700 font-semibold text-base sm:text-lg"></p>
+                        </div>
+                    </div>
+
+                    <div id="mysteryChoices" class="grid grid-cols-3 gap-3">
+                        <!-- Dijana oleh JS -->
+                    </div>
+                </div>
+
+                <!-- SUB-TAB B: TIRU GAYA HAIWAN (FIZIKAL) -->
+                <div id="panelAnimal" class="hidden text-center">
+                    <h2 class="text-xl sm:text-2xl font-bold text-emerald-800 mb-1">Tiru Gaya Haiwan Ciptaan Allah</h2>
+                    <p class="text-sm text-slate-500 mb-5">Tekan butang di bawah dan lakukan pergerakan cergas selama 10 saat!</p>
+
+                    <div id="animalStage" class="bg-gradient-to-br from-lime-50 to-emerald-100 border-4 border-emerald-200 rounded-3xl p-6 mb-5">
+                        <div id="animalEmoji" class="text-8xl mb-3 animate-float">🐸</div>
+                        <h3 id="animalTitle" class="text-2xl font-bold text-emerald-900 mb-1">Lompat Seperti Katak!</h3>
+                        <p id="animalDesc" class="text-emerald-700 text-base mb-4">Mencangkung rendah dan lompat tinggi dengan gembira.</p>
+                        <div class="inline-flex items-center gap-2 bg-white px-5 py-2 rounded-full border-2 border-emerald-300 shadow-sm">
+                            <span class="text-xl">⏱️</span>
+                            <span id="animalTimer" class="font-bold text-2xl text-emerald-700">10 saat</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="spinAnimalMove()" class="btn-bubble bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold px-6 py-3 rounded-2xl text-base sm:text-lg">
+                            🎲 Tukar Haiwan
+                        </button>
+                        <button id="btnStartAnimalTimer" onclick="startAnimalTimer()" class="btn-bubble bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-2xl text-base sm:text-lg">
+                            ▶️ Mula Bergerak!
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =========================================================================
+           PENGURUSAN KEADAAN GLOBAL & SISTEM BUNYI (TONE.JS)
+           ========================================================================= */
+        let totalStars = 0;
+        let soundEnabled = true;
+        let synth = null;
+        let currentScreen = 'menu';
+
+        // Inisialisasi Tone.js secara selamat pada interaksi pertama pengguna
+        function initAudio() {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.4 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+            } catch (e) {
+                console.warn('Audio tidak dapat dimulakan:', e);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!synth) return;
+            try {
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.2);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                    synth.triggerAttackRelease(['D5', 'F5', 'A5'], '8n', now + 0.15);
+                    synth.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now + 0.3);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease('A3', '8n', now);
+                    synth.triggerAttackRelease('G3', '8n', now + 0.12);
+                } else if (type === 'tick') {
+                    synth.triggerAttackRelease('G5', '32n', now);
+                }
+            } catch (e) {
+                // Abaikan ralat audio kecil
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btnSound');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        // Tambah bintang ganjaran & kesan konfeti
+        function addStars(amount, praiseText) {
+            totalStars += amount;
+            const starEl = document.getElementById('starCount');
+            starEl.textContent = totalStars;
+            starEl.parentElement.classList.add('animate-wiggle');
+            setTimeout(() => starEl.parentElement.classList.remove('animate-wiggle'), 500);
+
+            if (praiseText) {
+                showToast(praiseText, 'success');
+            }
+            spawnConfetti();
+        }
+
+        // Paparan mesej maklum balas mesra (tanpa alert)
+        let toastTimeout = null;
+        function showToast(message, type = 'success') {
+            const banner = document.getElementById('toastBanner');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastText');
+
+            text.textContent = message;
+            banner.classList.remove('hidden', 'bg-emerald-500', 'border-emerald-200', 'bg-rose-500', 'border-rose-200', 'text-white');
+
+            if (type === 'success') {
+                icon.textContent = '🌟';
+                banner.classList.add('bg-emerald-500', 'border-emerald-200', 'text-white');
+            } else {
+                icon.textContent = '💡';
+                banner.classList.add('bg-rose-500', 'border-rose-200', 'text-white');
+            }
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 2200);
+        }
+
+        function spawnConfetti() {
+            const colors = ['#F59E0B', '#10B981', '#3B82F6', '#EC4899', '#8B5CF6'];
+            for (let i = 0; i < 20; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = (20 + Math.random() * 60) + 'vw';
+                piece.style.top = (15 + Math.random() * 25) + 'vh';
+                piece.style.backgroundColor = colors[i % colors.length];
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 1450);
+            }
+        }
+
+        const PRAISES = [
+            'Alhamdulillah! Hebatnya adik!',
+            'MasyaAllah! Pandainya!',
+            'Subhanallah! Tepat sekali!',
+            'Bagus sekali! Teruskan usaha!'
+        ];
+        function randomPraise() {
+            return PRAISES[Math.floor(Math.random() * PRAISES.length)];
+        }
+
+        /* =========================================================================
+           NAVIGASI ANTARA MENU & PERMAINAN
+           ========================================================================= */
+        const ALL_SCREENS = ['screen-menu', 'game-fish', 'game-syllables', 'game-sand', 'game-math', 'game-memory', 'game-sensory'];
+
+        function showMenu() {
+            playSound('click');
+            stopAnimalTimer();
+            ALL_SCREENS.forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('screen-menu').classList.remove('hidden');
+            document.getElementById('btnHome').classList.add('hidden');
+            currentScreen = 'menu';
+        }
+
+        function openGame(gameName) {
+            playSound('click');
+            stopAnimalTimer();
+            ALL_SCREENS.forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('game-' + gameName).classList.remove('hidden');
+            document.getElementById('btnHome').classList.remove('hidden');
+            currentScreen = gameName;
+
+            if (gameName === 'fish') initFishGame();
+            if (gameName === 'syllables') initSyllableGame();
+            if (gameName === 'sand') {
+                initSandGame();
+                setTimeout(resizeSandCanvas, 60);
+            }
+            if (gameName === 'math') initMathGame();
+            if (gameName === 'memory') initMemoryGame();
+            if (gameName === 'sensory') initSensoryGame();
+        }
+
+        /* =========================================================================
+           PERMAINAN 1: MANGKUK IKAN HIJAIYAH
+           ========================================================================= */
+        const HIJAIYAH_DATA = [
+            { char: 'ا', name: 'Alif', color: '#F97316' },
+            { char: 'ب', name: 'Ba', color: '#0EA5E9' },
+            { char: 'ت', name: 'Ta', color: '#10B981' },
+            { char: 'ث', name: 'Tsa', color: '#8B5CF6' },
+            { char: 'ج', name: 'Jim', color: '#EC4899' },
+            { char: 'ح', name: 'Ha', color: '#EAB308' },
+            { char: 'خ', name: 'Kho', color: '#14B8A6' },
+            { char: 'د', name: 'Dal', color: '#F43F5E' },
+            { char: 'ر', name: 'Ra', color: '#6366F1' },
+            { char: 'س', name: 'Sin', color: '#22C55E' },
+            { char: 'ش', name: 'Syin', color: '#D97706' },
+            { char: 'م', name: 'Mim', color: '#06B6D4' }
+        ];
+
+        let fishRound = 0;
+        let selectedFishChar = null;
+        let matchedFishCount = 0;
+
+        function initFishGame() {
+            fishRound = 0;
+            loadFishRound();
+        }
+
+        function createFishSVG(color, char) {
+            return `
+                <svg viewBox="0 0 120 80" class="w-full max-w-[115px] mx-auto drop-shadow-sm">
+                    <path d="M95 40 L118 20 L114 40 L118 60 Z" fill="${color}" opacity="0.85"/>
+                    <ellipse cx="55" cy="40" rx="44" ry="27" fill="${color}"/>
+                    <circle cx="28" cy="33" r="5" fill="#FFFFFF"/>
+                    <circle cx="27" cy="33" r="2.5" fill="#1E293B"/>
+                    <path d="M18 46 Q25 52 32 46" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <text x="64" y="51" text-anchor="middle" fill="#FFFFFF" font-family="Amiri, serif" font-size="34" font-weight="bold">${char}</text>
+                </svg>
+            `;
+        }
+
+        function createBowlSVG(label, matchedChar) {
+            return `
+                <svg viewBox="0 0 120 105" class="w-full max-w-[115px] mx-auto">
+                    <ellipse cx="60" cy="20" rx="34" ry="8" fill="#BAE6FD" stroke="#38BDF8" stroke-width="3"/>
+                    <path d="M26 20 C8 40, 12 88, 60 92 C108 88, 112 40, 94 20 Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="3"/>
+                    <path d="M18 52 Q60 62 102 52 C100 78, 86 89, 60 91 C34 89, 20 78, 18 52 Z" fill="#7DD3FC" opacity="0.65"/>
+                    ${matchedChar ? `<text x="60" y="52" text-anchor="middle" fill="#0369A1" font-family="Amiri, serif" font-size="34" font-weight="bold">${matchedChar}</text>` : ''}
+                    <rect x="28" y="68" width="64" height="22" rx="11" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+                    <text x="60" y="84" text-anchor="middle" fill="#0369A1" font-family="Fredoka, sans-serif" font-size="14" font-weight="bold">${label}</text>
+                </svg>
+            `;
+        }
+
+        function loadFishRound() {
+            selectedFishChar = null;
+            matchedFishCount = 0;
+            document.getElementById('btnNextFish').classList.add('hidden');
+            document.getElementById('fishRoundBadge').textContent = `Pusingan ${fishRound + 1}`;
+
+            const startIdx = (fishRound * 3) % HIJAIYAH_DATA.length;
+            const roundSet = [
+                HIJAIYAH_DATA[startIdx],
+                HIJAIYAH_DATA[(startIdx + 1) % HIJAIYAH_DATA.length],
+                HIJAIYAH_DATA[(startIdx + 2) % HIJAIYAH_DATA.length]
+            ];
+
+            const shuffledFish = [...roundSet].sort(() => Math.random() - 0.5);
+            const shuffledBowls = [...roundSet].sort(() => Math.random() - 0.5);
+
+            const fishContainer = document.getElementById('fishContainer');
+            fishContainer.innerHTML = '';
+            shuffledFish.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `fish-${item.name}`;
+                btn.className = 'btn-bubble bg-white rounded-2xl p-2 sm:p-3 border-4 border-sky-200 hover:border-sky-400 transition-all';
+                btn.innerHTML = createFishSVG(item.color, item.char);
+                btn.onclick = () => selectFish(item.name, btn);
+                fishContainer.appendChild(btn);
+            });
+
+            const bowlContainer = document.getElementById('bowlContainer');
+            bowlContainer.innerHTML = '';
+            shuffledBowls.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `bowl-${item.name}`;
+                btn.className = 'btn-bubble bg-white rounded-2xl p-2 sm:p-3 border-4 border-amber-200 hover:border-amber-400 transition-all';
+                btn.innerHTML = createBowlSVG(item.name, '');
+                btn.onclick = () => selectBowl(item, btn);
+                bowlContainer.appendChild(btn);
+            });
+        }
+
+        function selectFish(name, btnEl) {
+            if (btnEl.disabled) return;
+            playSound('click');
+            document.querySelectorAll('#fishContainer button').forEach(b => {
+                b.classList.remove('ring-4', 'ring-amber-400', 'scale-105', 'bg-amber-50');
+            });
+            selectedFishChar = name;
+            btnEl.classList.add('ring-4', 'ring-amber-400', 'scale-105', 'bg-amber-50');
+        }
+
+        function selectBowl(item, bowlBtn) {
+            if (bowlBtn.disabled) return;
+            if (!selectedFishChar) {
+                showToast('Pilih seekor ikan di atas dahulu ya!', 'error');
+                playSound('wrong');
+                return;
+            }
+
+            if (selectedFishChar === item.name) {
+                playSound('success');
+                const fishBtn = document.getElementById(`fish-${item.name}`);
+                fishBtn.disabled = true;
+                fishBtn.classList.add('opacity-25', 'scale-90');
+                fishBtn.classList.remove('ring-4', 'ring-amber-400', 'bg-amber-50');
+
+                bowlBtn.disabled = true;
+                bowlBtn.innerHTML = createBowlSVG(item.name, item.char);
+                bowlBtn.classList.add('border-emerald-400', 'bg-emerald-50', 'animate-pop');
+
+                selectedFishChar = null;
+                matchedFishCount++;
+
+                if (matchedFishCount === 3) {
+                    playSound('win');
+                    addStars(2, randomPraise());
+                    document.getElementById('btnNextFish').classList.remove('hidden');
+                }
+            } else {
+                playSound('wrong');
+                bowlBtn.classList.add('animate-wiggle', 'border-rose-400');
+                showToast('Belum tepat, cuba mangkuk lain ya!', 'error');
+                setTimeout(() => bowlBtn.classList.remove('animate-wiggle', 'border-rose-400'), 500);
+            }
+        }
+
+        function nextFishRound() {
+            playSound('click');
+            fishRound++;
+            loadFishRound();
+        }
+
+        /* =========================================================================
+           PERMAINAN 2: SUSUN SUKU KATA ISLAM (KV & KVK)
+           ========================================================================= */
+        const SYLLABLE_WORDS = [
+            { parts: ['na', 'bi'], distract: 'ku', emoji: '🌟', hint: 'Utusan Allah yang mulia', moral: 'Nabi Muhammad SAW adalah teladan terbaik kita!' },
+            { parts: ['so', 'lat'], distract: 'ba', emoji: '🕌', hint: 'Ibadah wajib 5 waktu sehari', moral: 'Solat adalah tiang agama Islam.' },
+            { parts: ['a', 'dab'], distract: 'ti', emoji: '🤲', hint: 'Budi pekerti dan sopan santun', moral: 'Anak soleh sentiasa menjaga adab dengan ibu bapa.' },
+            { parts: ['ba', 'ca'], distract: 'lo', emoji: '📖', hint: 'Aktiviti membaca Al-Quran dan buku', moral: 'Iqra! Bacalah dengan nama Tuhanmu.' },
+            { parts: ['su', 'ci'], distract: 'ma', emoji: '💧', hint: 'Bersih daripada kekotoran', moral: 'Kebersihan adalah sebahagian daripada iman.' },
+            { parts: ['i', 'man'], distract: 'ru', emoji: '💚', hint: 'Percaya kepada Allah dengan sepenuh hati', moral: 'Kita beriman kepada 6 Rukun Iman.' },
+            { parts: ['do', 'a'], distract: 'si', emoji: '✨', hint: 'Memohon kebaikan kepada Allah', moral: 'Jangan lupa baca doa sebelum makan dan tidur!' },
+            { parts: ['ha', 'ti'], distract: 'pe', emoji: '❤️', hint: 'Tempat tumbuhnya rasa kasih sayang', moral: 'Hati yang bersih sentiasa mengingati Allah.' }
+        ];
+
+        let syllableIdx = 0;
+        let currentAnswer = [];
+
+        function initSyllableGame() {
+            syllableIdx = 0;
+            loadSyllableWord();
+        }
+
+        function loadSyllableWord() {
+            const word = SYLLABLE_WORDS[syllableIdx];
+            currentAnswer = [];
+
+            document.getElementById('syllableProgress').textContent = `${syllableIdx + 1} / ${SYLLABLE_WORDS.length}`;
+            document.getElementById('syllableEmoji').textContent = word.emoji;
+            document.getElementById('syllableHint').textContent = word.hint;
+            document.getElementById('syllableMoralBox').classList.add('hidden');
+            document.getElementById('btnNextSyllable').classList.add('hidden');
+
+            renderSyllableSlots();
+
+            const tiles = [...word.parts, word.distract].sort(() => Math.random() - 0.5);
+            const choicesEl = document.getElementById('syllableChoices');
+            choicesEl.innerHTML = '';
+
+            tiles.forEach((tile, i) => {
+                const btn = document.createElement('button');
+                btn.id = `syl-tile-${i}`;
+                btn.className = 'btn-bubble bg-violet-500 hover:bg-violet-600 text-white font-bold text-2xl sm:text-3xl px-6 py-3 rounded-2xl min-w-[84px]';
+                btn.textContent = tile;
+                btn.onclick = () => pickSyllable(tile, btn);
+                choicesEl.appendChild(btn);
+            });
+        }
+
+        function renderSyllableSlots() {
+            const word = SYLLABLE_WORDS[syllableIdx];
+            const slotsEl = document.getElementById('syllableSlots');
+            slotsEl.innerHTML = '';
+
+            for (let i = 0; i < word.parts.length; i++) {
+                const slot = document.createElement('div');
+                if (currentAnswer[i]) {
+                    slot.className = 'bg-amber-100 border-4 border-amber-400 text-amber-900 font-bold text-2xl sm:text-3xl px-6 py-3 rounded-2xl min-w-[84px] text-center animate-pop';
+                    slot.textContent = currentAnswer[i];
+                } else {
+                    slot.className = 'bg-slate-100 border-4 border-dashed border-slate-300 text-slate-400 font-bold text-2xl px-6 py-3 rounded-2xl min-w-[84px] text-center';
+                    slot.textContent = '?';
+                }
+                slotsEl.appendChild(slot);
+            }
+        }
+
+        function pickSyllable(tile, btnEl) {
+            const word = SYLLABLE_WORDS[syllableIdx];
+            if (currentAnswer.length >= word.parts.length) return;
+
+            playSound('click');
+            currentAnswer.push(tile);
+            btnEl.disabled = true;
+            btnEl.classList.add('opacity-30', 'scale-90');
+            renderSyllableSlots();
+
+            if (currentAnswer.length === word.parts.length) {
+                if (currentAnswer.join('') === word.parts.join('')) {
+                    playSound('win');
+                    addStars(2, `Betul! Perkataan: ${word.parts.join('').toUpperCase()}`);
+                    document.getElementById('syllableMoralText').textContent = `💡 ${word.moral}`;
+                    document.getElementById('syllableMoralBox').classList.remove('hidden');
+                    document.getElementById('btnNextSyllable').classList.remove('hidden');
+                } else {
+                    playSound('wrong');
+                    showToast('Hampir betul! Cuba susun semula ya.', 'error');
+                    setTimeout(resetSyllableCurrent, 900);
+                }
+            }
+        }
+
+        function resetSyllableCurrent() {
+            playSound('click');
+            loadSyllableWord();
+        }
+
+        function nextSyllableWord() {
+            playSound('click');
+            syllableIdx = (syllableIdx + 1) % SYLLABLE_WORDS.length;
+            loadSyllableWord();
+        }
+
+        /* =========================================================================
+           PERMAINAN 3: DULANG PASIR SURIH HURUF (KANVAS MONTESSORI)
+           ========================================================================= */
+        const SAND_LETTERS = [
+            { char: 'ا', name: 'Alif' },
+            { char: 'ب', name: 'Ba' },
+            { char: 'ت', name: 'Ta' },
+            { char: 'ث', name: 'Tsa' },
+            { char: 'ج', name: 'Jim' },
+            { char: 'ح', name: 'Ha' },
+            { char: 'د', name: 'Dal' },
+            { char: 'ر', name: 'Ra' },
+            { char: 'س', name: 'Sin' },
+            { char: 'م', name: 'Mim' }
+        ];
+
+        let sandIndex = 0;
+        let sandCanvas, sandCtx;
+        let isDrawingSand = false;
+        let lastSandPos = null;
+        let hasTracedSand = false;
+
+        function initSandGame() {
+            sandCanvas = document.getElementById('sandCanvas');
+            sandCtx = sandCanvas.getContext('2d');
+            renderSandLetterBar();
+            setupSandEvents();
+        }
+
+        function renderSandLetterBar() {
+            const bar = document.getElementById('sandLetterBar');
+            bar.innerHTML = '';
+            SAND_LETTERS.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                const active = idx === sandIndex;
+                btn.className = `btn-bubble flex-shrink-0 px-4 py-2 rounded-2xl border-2 font-bold text-lg flex items-center gap-1.5 ${
+                    active ? 'bg-amber-500 text-white border-amber-600' : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
+                }`;
+                btn.innerHTML = `<span class="arabic-font text-2xl">${item.char}</span><span class="text-xs">${item.name}</span>`;
+                btn.onclick = () => {
+                    playSound('click');
+                    sandIndex = idx;
+                    renderSandLetterBar();
+                    drawSandBase();
+                };
+                bar.appendChild(btn);
+            });
+            const curr = SAND_LETTERS[sandIndex];
+            document.getElementById('sandLetterLabel').textContent = `Huruf: ${curr.name} (${curr.char})`;
+        }
+
+        function resizeSandCanvas() {
+            if (!sandCanvas || currentScreen !== 'sand') return;
+            const rect = sandCanvas.parentElement.getBoundingClientRect();
+            sandCanvas.width = Math.max(260, rect.width - 24);
+            sandCanvas.height = Math.max(220, rect.height - 24);
+            drawSandBase();
+        }
+
+        window.addEventListener('resize', () => {
+            if (currentScreen === 'sand') resizeSandCanvas();
+        });
+
+        function drawSandBase() {
+            if (!sandCtx) return;
+            hasTracedSand = false;
+            const w = sandCanvas.width;
+            const h = sandCanvas.height;
+
+            // Latar pasir keemasan
+            const grad = sandCtx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#FDE68A');
+            grad.addColorStop(0.5, '#FCD34D');
+            grad.addColorStop(1, '#F59E0B');
+            sandCtx.fillStyle = grad;
+            sandCtx.fillRect(0, 0, w, h);
+
+            // Tekstur butiran pasir halus
+            for (let i = 0; i < 450; i++) {
+                sandCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.35)' : 'rgba(146,64,14,0.14)';
+                sandCtx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+            }
+
+            // Panduan huruf Hijaiyah samar di tengah
+            const curr = SAND_LETTERS[sandIndex];
+            const fontSize = Math.min(w, h) * 0.68;
+            sandCtx.save();
+            sandCtx.font = `bold ${fontSize}px Amiri, serif`;
+            sandCtx.textAlign = 'center';
+            sandCtx.textBaseline = 'middle';
+            sandCtx.fillStyle = 'rgba(146, 64, 14, 0.16)';
+            sandCtx.fillText(curr.char, w / 2, h / 2 + fontSize * 0.06);
+
+            sandCtx.setLineDash([8, 8]);
+            sandCtx.lineWidth = 3;
+            sandCtx.strokeStyle = 'rgba(180, 83, 9, 0.35)';
+            sandCtx.strokeText(curr.char, w / 2, h / 2 + fontSize * 0.06);
+            sandCtx.restore();
+        }
+
+        function getCanvasPoint(e) {
+            const rect = sandCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (sandCanvas.width / rect.width),
+                y: (clientY - rect.top) * (sandCanvas.height / rect.height)
+            };
+        }
+
+        function drawSandStroke(from, to) {
+            hasTracedSand = true;
+            // Alur bayang pasir dalam
+            sandCtx.save();
+            sandCtx.lineCap = 'round';
+            sandCtx.lineJoin = 'round';
+
+            sandCtx.strokeStyle = '#92400E';
+            sandCtx.lineWidth = 22;
+            sandCtx.beginPath();
+            sandCtx.moveTo(from.x, from.y);
+            sandCtx.lineTo(to.x, to.y);
+            sandCtx.stroke();
+
+            // Dasar alur lebih cerah (kesan kayu dulang)
+            sandCtx.strokeStyle = '#B45309';
+            sandCtx.lineWidth = 14;
+            sandCtx.beginPath();
+            sandCtx.moveTo(from.x, from.y);
+            sandCtx.lineTo(to.x, to.y);
+            sandCtx.stroke();
+
+            // Kilauan halus di tepi
+            sandCtx.fillStyle = 'rgba(255, 251, 235, 0.85)';
+            sandCtx.beginPath();
+            sandCtx.arc(to.x + (Math.random() - 0.5) * 18, to.y + (Math.random() - 0.5) * 18, 2.5, 0, Math.PI * 2);
+            sandCtx.fill();
+            sandCtx.restore();
+        }
+
+        let sandEventsBound = false;
+        function setupSandEvents() {
+            if (sandEventsBound) return;
+            sandEventsBound = true;
+
+            const start = (e) => {
+                if (e.cancelable) e.preventDefault();
+                isDrawingSand = true;
+                lastSandPos = getCanvasPoint(e);
+                drawSandStroke(lastSandPos, { x: lastSandPos.x + 0.5, y: lastSandPos.y + 0.5 });
+            };
+            const move = (e) => {
+                if (!isDrawingSand) return;
+                if (e.cancelable) e.preventDefault();
+                const pos = getCanvasPoint(e);
+                drawSandStroke(lastSandPos, pos);
+                lastSandPos = pos;
+            };
+            const end = () => {
+                isDrawingSand = false;
+                lastSandPos = null;
+            };
+
+            sandCanvas.addEventListener('mousedown', start);
+            sandCanvas.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+
+            sandCanvas.addEventListener('touchstart', start, { passive: false });
+            sandCanvas.addEventListener('touchmove', move, { passive: false });
+            window.addEventListener('touchend', end);
+        }
+
+        function shakeSandTray() {
+            playSound('click');
+            const frame = document.getElementById('sandTrayContainer');
+            frame.classList.add('animate-wiggle');
+            setTimeout(() => {
+                frame.classList.remove('animate-wiggle');
+                drawSandBase();
+            }, 380);
+        }
+
+        function completeSandTrace() {
+            if (!hasTracedSand) {
+                playSound('wrong');
+                showToast('Surih huruf di atas pasir dahulu ya!', 'error');
+                return;
+            }
+            playSound('win');
+            addStars(2, `MasyaAllah! Cantiknya huruf ${SAND_LETTERS[sandIndex].name}!`);
+            setTimeout(nextSandLetter, 1100);
+        }
+
+        function nextSandLetter() {
+            playSound('click');
+            sandIndex = (sandIndex + 1) % SAND_LETTERS.length;
+            renderSandLetterBar();
+            drawSandBase();
+        }
+
+        /* =========================================================================
+           PERMAINAN 4: KIRA CIPTAAN ALLAH (MATEMATIK AWAL 1-10)
+           ========================================================================= */
+        const ARABIC_NUMS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠'];
+        const MATH_ITEMS = [
+            { name: 'Kurma', emoji: '🌴' },
+            { name: 'Bintang', emoji: '⭐' },
+            { name: 'Bunga', emoji: '🌸' },
+            { name: 'Epal', emoji: '🍎' },
+            { name: 'Lebah', emoji: '🐝' },
+            { name: 'Ikan', emoji: '🐟' },
+            { name: 'Bulan', emoji: '🌙' }
+        ];
+
+        let mathTarget = 1;
+        let mathCorrectTotal = 0;
+        let mathTapCount = 0;
+
+        function initMathGame() {
+            mathCorrectTotal = 0;
+            document.getElementById('mathScoreBadge').textContent = 'Betul: 0';
+            nextMathQuestion();
+        }
+
+        function nextMathQuestion() {
+            mathTarget = Math.floor(Math.random() * 10) + 1;
+            mathTapCount = 0;
+            const item = MATH_ITEMS[Math.floor(Math.random() * MATH_ITEMS.length)];
+
+            document.getElementById('mathQuestionText').textContent = `Berapakah bilangan ${item.name} ciptaan Allah ini?`;
+
+            const grid = document.getElementById('mathObjectsGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < mathTarget; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'relative bg-white border-2 border-emerald-200 hover:border-emerald-400 rounded-2xl w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center text-4xl sm:text-5xl shadow-sm transition-transform active:scale-90';
+                btn.innerHTML = `<span>${item.emoji}</span>`;
+                btn.dataset.counted = 'false';
+                btn.onclick = () => {
+                    if (btn.dataset.counted === 'false') {
+                        playSound('click');
+                        mathTapCount++;
+                        btn.dataset.counted = 'true';
+                        btn.classList.add('bg-amber-50', 'border-amber-400', 'scale-105');
+                        const badge = document.createElement('span');
+                        badge.className = 'absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shadow';
+                        badge.textContent = mathTapCount;
+                        btn.appendChild(badge);
+                    }
+                };
+                grid.appendChild(btn);
+            }
+
+            // Jana 4 pilihan nombor unik
+            const choices = new Set([mathTarget]);
+            while (choices.size < 4) {
+                choices.add(Math.floor(Math.random() * 10) + 1);
+            }
+            const sortedChoices = [...choices].sort(() => Math.random() - 0.5);
+
+            const choicesEl = document.getElementById('mathChoices');
+            choicesEl.innerHTML = '';
+            sortedChoices.forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-bubble bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl py-3 px-4 flex flex-col items-center justify-center';
+                btn.innerHTML = `
+                    <span class="text-3xl font-bold leading-none">${num}</span>
+                    <span class="arabic-font text-xl text-emerald-100 mt-1">${ARABIC_NUMS[num]}</span>
+                `;
+                btn.onclick = () => checkMathAnswer(num, btn);
+                choicesEl.appendChild(btn);
+            });
+        }
+
+        function checkMathAnswer(num, btnEl) {
+            if (num === mathTarget) {
+                playSound('win');
+                mathCorrectTotal++;
+                document.getElementById('mathScoreBadge').textContent = `Betul: ${mathCorrectTotal}`;
+                addStars(1, randomPraise());
+                setTimeout(nextMathQuestion, 850);
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('animate-wiggle', 'bg-rose-500');
+                showToast('Cuba kira semula perlahan-lahan ya!', 'error');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle', 'bg-rose-500'), 500);
+            }
+        }
+
+        /* =========================================================================
+           PERMAINAN 5: KAD MEMORI ISLAM (KAD TERBALIK)
+           ========================================================================= */
+        const MEMORY_ITEMS = [
+            { id: 'masjid', emoji: '🕌', label: 'Masjid' },
+            { id: 'quran', emoji: '📖', label: 'Al-Quran' },
+            { id: 'bulan', emoji: '🌙', label: 'Bulan' },
+            { id: 'tasbih', emoji: '📿', label: 'Tasbih' },
+            { id: 'kurma', emoji: '🌴', label: 'Kurma' },
+            { id: 'doa', emoji: '🤲', label: 'Berdoa' }
+        ];
+
+        let flippedCards = [];
+        let memoryMatchedPairs = 0;
+        let memoryMovesCount = 0;
+        let memoryLocked = false;
+
+        function initMemoryGame() {
+            flippedCards = [];
+            memoryMatchedPairs = 0;
+            memoryMovesCount = 0;
+            memoryLocked = false;
+            document.getElementById('memoryMoves').textContent = 'Langkah: 0';
+
+            const deck = [...MEMORY_ITEMS, ...MEMORY_ITEMS].sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+
+            deck.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card h-24 sm:h-32';
+                card.dataset.id = item.id;
+                card.dataset.index = index;
+                card.innerHTML = `
+                    <div class="memory-card-inner">
+                        <div class="memory-face bg-gradient-to-br from-pink-400 to-rose-500 border-4 border-white shadow-md text-white text-3xl sm:text-4xl font-bold">
+                            ⭐
+                        </div>
+                        <div class="memory-face memory-back bg-white border-4 border-pink-300 shadow-md">
+                            <span class="text-4xl sm:text-5xl">${item.emoji}</span>
+                            <span class="text-xs sm:text-sm font-bold text-pink-800 mt-1">${item.label}</span>
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => flipMemoryCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipMemoryCard(card) {
+            if (memoryLocked) return;
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            playSound('click');
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                memoryMovesCount++;
+                document.getElementById('memoryMoves').textContent = `Langkah: ${memoryMovesCount}`;
+                memoryLocked = true;
+
+                const [c1, c2] = flippedCards;
+                if (c1.dataset.id === c2.dataset.id) {
+                    playSound('success');
+                    c1.classList.add('matched');
+                    c2.classList.add('matched');
+                    flippedCards = [];
+                    memoryLocked = false;
+                    memoryMatchedPairs++;
+
+                    if (memoryMatchedPairs === MEMORY_ITEMS.length) {
+                        setTimeout(() => {
+                            playSound('win');
+                            addStars(3, 'Alhamdulillah! Semua pasangan berjaya ditemui!');
+                        }, 350);
+                    }
+                } else {
+                    setTimeout(() => {
+                        c1.classList.remove('flipped');
+                        c2.classList.remove('flipped');
+                        flippedCards = [];
+                        memoryLocked = false;
+                    }, 850);
+                }
+            }
+        }
+
+        /* =========================================================================
+           PERMAINAN 6: KOTAK MISTERI DERIA & TIRU GAYA HAIWAN
+           ========================================================================= */
+        const MYSTERY_ITEMS = [
+            {
+                answer: 'Tasbih',
+                clue: 'Rasanya bulat-bulat kecil, licin, dan berangkai. Digunakan untuk berzikir mengingati Allah.',
+                options: [
+                    { name: 'Tasbih', emoji: '📿' },
+                    { name: 'Epal', emoji: '🍎' },
+                    { name: 'Kasut', emoji: '👟' }
+                ]
+            },
+            {
+                answer: 'Kurma',
+                clue: 'Buah sunnah yang lembut, rasanya manis sekali, dan mempunyai satu biji keras di tengahnya.',
+                options: [
+                    { name: 'Bola', emoji: '⚽' },
+                    { name: 'Kurma', emoji: '🌴' },
+                    { name: 'Pensel', emoji: '✏️' }
+                ]
+            },
+            {
+                answer: 'Kucing',
+                clue: 'Berbulu sangat lembut, bertelinga comel, suka mengiau, dan haiwan kesayangan Nabi SAW.',
+                options: [
+                    { name: 'Kucing', emoji: '🐱' },
+                    { name: 'Ikan', emoji: '🐟' },
+                    { name: 'Kura-kura', emoji: '🐢' }
+                ]
+            },
+            {
+                answer: 'Al-Quran',
+                clue: 'Bentuknya segi empat, mempunyai helaian kertas yang indah, dan merupakan kitab suci umat Islam.',
+                options: [
+                    { name: 'Cawan', emoji: '☕' },
+                    { name: 'Bunga', emoji: '🌸' },
+                    { name: 'Al-Quran', emoji: '📖' }
+                ]
+            }
+        ];
+
+        const ANIMAL_MOVES = [
+            { emoji: '🐸', title: 'Lompat Seperti Katak!', desc: 'Mencangkung rendah dan melompat tinggi dengan ceria.' },
+            { emoji: '🦀', title: 'Jalan Seperti Ketam!', desc: 'Jalan mengiring ke kiri dan ke kanan sambil menggerakkan tangan.' },
+            { emoji: '🐦', title: 'Terbang Seperti Burung!', desc: 'Depakan tangan luas-luas dan kepakkan sayap perlahan.' },
+            { emoji: '🐘', title: 'Jalan Seperti Gajah!', desc: 'Hentak kaki perlahan dan hayunkan tangan seperti belalai gajah.' },
+            { emoji: '🐇', title: 'Melompat Seperti Arnab!', desc: 'Letak tangan di kepala seperti telinga arnab dan lompat kecil!' }
+        ];
+
+        let mysteryIdx = 0;
+        let animalIdx = 0;
+        let animalTimerInterval = null;
+        let animalSecondsLeft = 10;
+
+        function initSensoryGame() {
+            switchSensoryTab('mystery');
+            loadMysteryQuestion();
+            renderAnimalCard();
+        }
+
+        function switchSensoryTab(tab) {
+            playSound('click');
+            stopAnimalTimer();
+            const isMystery = tab === 'mystery';
+            document.getElementById('panelMystery').classList.toggle('hidden', !isMystery);
+            document.getElementById('panelAnimal').classList.toggle('hidden', isMystery);
+
+            const tM = document.getElementById('tabMystery');
+            const tA = document.getElementById('tabAnimal');
+            tM.className = isMystery
+                ? 'btn-bubble bg-orange-500 text-white font-bold px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base'
+                : 'btn-bubble bg-orange-100 text-orange-800 font-bold px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base';
+            tA.className = !isMystery
+                ? 'btn-bubble bg-emerald-500 text-white font-bold px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base'
+                : 'btn-bubble bg-orange-100 text-orange-800 font-bold px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base';
+        }
+
+        function loadMysteryQuestion() {
+            const q = MYSTERY_ITEMS[mysteryIdx];
+            document.getElementById('mysteryClueText').textContent = q.clue;
+
+            const choicesEl = document.getElementById('mysteryChoices');
+            choicesEl.innerHTML = '';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-bubble bg-white border-4 border-orange-200 hover:border-orange-400 rounded-2xl p-3 sm:p-4 flex flex-col items-center';
+                btn.innerHTML = `
+                    <span class="text-4xl sm:text-5xl mb-1">${opt.emoji}</span>
+                    <span class="font-bold text-slate-700 text-sm sm:text-base">${opt.name}</span>
+                `;
+                btn.onclick = () => checkMysteryAnswer(opt.name, btn);
+                choicesEl.appendChild(btn);
+            });
+        }
+
+        function wiggleMysteryBox() {
+            playSound('click');
+            const box = document.getElementById('mysteryBoxBtn');
+            box.classList.remove('animate-wiggle');
+            void box.offsetWidth;
+            box.classList.add('animate-wiggle');
+        }
+
+        function checkMysteryAnswer(selected, btnEl) {
+            const q = MYSTERY_ITEMS[mysteryIdx];
+            if (selected === q.answer) {
+                playSound('win');
+                addStars(2, `Tepat sekali! Di dalam kotak ialah ${q.answer}!`);
+                mysteryIdx = (mysteryIdx + 1) % MYSTERY_ITEMS.length;
+                setTimeout(loadMysteryQuestion, 1000);
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('animate-wiggle', 'border-rose-400');
+                showToast('Belum tepat! Cuba baca petunjuk sentuhan sekali lagi.', 'error');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle', 'border-rose-400'), 500);
+            }
+        }
+
+        function renderAnimalCard() {
+            const a = ANIMAL_MOVES[animalIdx];
+            document.getElementById('animalEmoji').textContent = a.emoji;
+            document.getElementById('animalTitle').textContent = a.title;
+            document.getElementById('animalDesc').textContent = a.desc;
+            document.getElementById('animalTimer').textContent = '10 saat';
+        }
+
+        function spinAnimalMove() {
+            playSound('click');
+            stopAnimalTimer();
+            animalIdx = (animalIdx + 1) % ANIMAL_MOVES.length;
+            renderAnimalCard();
+            const stage = document.getElementById('animalStage');
+            stage.classList.remove('animate-pop');
+            void stage.offsetWidth;
+            stage.classList.add('animate-pop');
+        }
+
+        function startAnimalTimer() {
+            stopAnimalTimer();
+            animalSecondsLeft = 10;
+            document.getElementById('animalTimer').textContent = `${animalSecondsLeft} saat`;
+            playSound('success');
+
+            animalTimerInterval = setInterval(() => {
+                animalSecondsLeft--;
+                if (animalSecondsLeft > 0) {
+                    playSound('tick');
+                    document.getElementById('animalTimer').textContent = `${animalSecondsLeft} saat`;
+                } else {
+                    stopAnimalTimer();
+                    document.getElementById('animalTimer').textContent = 'Siap! 🎉';
+                    playSound('win');
+                    addStars(2, 'Alhamdulillah! Adik sangat cergas dan sihat!');
+                }
+            }, 1000);
+        }
+
+        function stopAnimalTimer() {
+            if (animalTimerInterval) {
+                clearInterval(animalTimerInterval);
+                animalTimerInterval = null;
+            }
+        }
+    </script>
+</body>
+</html>
